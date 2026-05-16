@@ -1,0 +1,39 @@
+pipeline {
+    agent any
+
+    environment {
+        PROJECT_PATH = "D:/Docker24"
+        IMAGE_NAME = "my-java-app"
+        CONTAINER_NAME = "java-container"
+    }
+
+    stages {
+        stage('Build Java Application') {
+            steps {
+                script {
+                    bat "javac %PROJECT_PATH%/HelloWorld.java"
+                }
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                script {
+                    bat "docker build -t %IMAGE_NAME% %PROJECT_PATH%"
+                }
+            }
+        }
+
+        stage('Run Docker Container') {
+            steps {
+                script {
+                    // Pehle se chal rahe purane container ko stop aur remove karne ke liye
+                    bat "docker rm -f %CONTAINER_NAME% || exit 0"
+                    
+                    // Naya container run karne ke liye
+                    bat "docker run --name %CONTAINER_NAME% %IMAGE_NAME%"
+                }
+            }
+        }
+    }
+}
